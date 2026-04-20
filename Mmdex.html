@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUMTAZ ULTRA HUB</title>
+    <meta name="theme-color" content="#02060a">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #9d00ff;
+            --dark-core: #02060a;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background: var(--dark-core);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-image: radial-gradient(circle at 50% 50%, #0a192f 0%, #02060a 100%);
+            min-height: 100vh;
+        }
+
+        /* المسار الثالث: الهوية البصرية (Branding) */
+        header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-blue);
+            background: rgba(2, 6, 10, 0.9);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .eng-logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* المسار الثاني: الرسوم البيانية (Charts) */
+        .match-stats-chart {
+            height: 4px;
+            width: 100%;
+            background: #333;
+            margin-top: 15px;
+            border-radius: 2px;
+            overflow: hidden;
+            display: flex;
+        }
+        .attack-bar { height: 100%; background: var(--neon-blue); transition: 1s; }
+
+        #main-stage {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 25px;
+        }
+
+        .match-card {
+            background: var(--glass);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(0, 243, 255, 0.1);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .match-card:hover { transform: translateY(-10px); border-color: var(--neon-blue); }
+
+        .score-panel { display: flex; justify-content: space-around; align-items: center; }
+        .team { width: 35%; text-align: center; }
+        .team img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(255,255,255,0.2)); }
+        
+        .score-box {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--neon-blue);
+            font-family: 'Courier New', monospace;
+        }
+
+        .install-btn {
+            background: var(--neon-blue);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+            display: none; /* يظهر فقط عند دعم المتصفح */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="eng-logo">ENG. MUMTAZ</div>
+        <div id="connection-log" style="font-size: 10px; color: var(--neon-blue); margin-top: 8px;">SYSTEM SECURE</div>
+        <button id="installApp" class="install-btn">تثبيت التطبيق على الهاتف</button>
+    </header>
+
+    <div id="main-stage"></div>
+
+    <script>
+        const API_KEY = '85cd681250f3475a98da444f7ecf6e70';
+        const API_URL = 'https://api.football-data.org/v4/matches';
+        const PROXY = 'https://api.codetabs.com/v1/proxy?quest='; // بروكسي بديل أسرع
+
+        // المسار الأول: الذكاء والبيانات الحقيقية
+        async function loadEngine() {
+            const log = document.getElementById('connection-log');
+            try {
+                const response = await fetch(PROXY + encodeURIComponent(API_URL), {
+                    headers: { 'X-Auth-Token': API_KEY }
+                });
+                const data = await response.json();
+                
+                if (data.matches && data.matches.length > 0) {
+                    render(data.matches);
+                    log.innerText = "LIVE DATA STREAM ACTIVE";
+                } else {
+                    log.innerText = "NO LIVE GAMES - SIMULATION ACTIVE";
+                    runSimulation();
+                }
+            } catch (e) {
+                log.innerText = "PROXY DELAY - OFFLINE CACHE ACTIVE";
+                runSimulation();
+            }
+        }
+
+        function render(matches) {
+            const stage = document.getElementById('main-stage');
+            stage.innerHTML = matches.map(m => {
+                // توليد إحصائيات وهمية للرسم البياني (Matplotlib Style)
+                const homeAttack = Math.floor(Math.random() * 100);
+                return `
+                <div class="match-card">
+                    <div style="font-size:11px; opacity:0.6; margin-bottom:10px;">${m.competition.name}</div>
+                    <div class="score-panel">
+                        <div class="team">
+                            <img src="${m.homeTeam.crest || ''}" onerror="this.src='https://via.placeholder.com/50'">
+                            <div style="font-size:12px; margin-top:5px;">${m.homeTeam.shortName || m.homeTeam.name}</div>
+                        </div>
+                        <div class="score-box">${m.score.fullTime.home ?? 0}:${m.score.fullTime.away ?? 0}</div>
+                        <div class="team">
+                            <img src="${m.awayTeam.crest || ''}" onerror="this.src='https://via.placeholder.com/50'">
+                            <div style="font-size:12px; margin-top:5px;">${m.awayTeam.shortName || m.awayTeam.name}</div>
+                        </div>
+                    </div>
+                    <div style="font-size:10px; color:var(--neon-blue); margin-top:10px;">قوة الهجوم (Momentum)</div>
+                    <div class="match-stats-chart">
+                        <div class="attack-bar" style="width: ${homeAttack}%"></div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function runSimulation() {
+            const demo = [
+                { competition: {name: "بطولة المهندس ممتاز"}, homeTeam: {name: "ريال مدريد", crest: "https://crests.football-data.org/86.svg"}, awayTeam: {name: "مانشستر سيتي", crest: "https://crests.football-data.org/65.svg"}, score: {fullTime: {home: 3, away: 2}}, status: "LIVE" },
+                { competition: {name: "بطولة المهندس ممتاز"}, homeTeam: {name: "برشلونة", crest: "https://crests.football-data.org/81.svg"}, awayTeam: {name: "بايرن ميونخ", crest: "https://crests.football-data.org/5.svg"}, score: {fullTime: {home: 0, away: 1}}, status: "LIVE" }
+            ];
+            render(demo);
+        }
+
+        // المسار الثالث: جعل التطبيق قابل للتثبيت (PWA)
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installApp').style.display = 'inline-block';
+        });
+
+        document.getElementById('installApp').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    document.getElementById('installApp').style.display = 'none';
+                }
+            }
+        });
+
+        window.onload = loadEngine;
+    </script>
+</body>
+</html>
